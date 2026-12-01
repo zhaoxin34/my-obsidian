@@ -73,11 +73,11 @@ flowchart LR
     C2 <-->|stdio / HTTP| S2
 ```
 
-| 角色 | 是什么 | 谁实现 |
-|---|---|---|
-| **Host** | 用户实际对话的应用，内含 LLM 和多个 Client | Claude Code、Claude Desktop、Cursor、VS Code、Zed |
-| **Client** | Host 内部的一个连接器，**一个 Client 对应一个 Server**，负责协议握手与消息收发 | Host 内部实现，开发者不用管 |
-| **Server** | 独立进程/服务，暴露 Tools / Resources / Prompts | 你，或社区现成的 |
+| 角色         | 是什么                                                 | 谁实现                                           |
+| ---------- | --------------------------------------------------- | --------------------------------------------- |
+| **Host**   | 用户实际对话的应用，内含 LLM 和多个 Client                         | Claude Code、Claude Desktop、Cursor、VS Code、Zed |
+| **Client** | Host 内部的一个连接器，**一个 Client 对应一个 Server**，负责协议握手与消息收发 | Host 内部实现，开发者不用管                              |
+| **Server** | 独立进程/服务，暴露 Tools / Resources / Prompts              | 你，或社区现成的                                      |
 
 关键点：**Server 不知道 LLM 的存在**。Server 只是「暴露能力的进程」，它甚至可以被人手动调用。这意味着同一个 Server 可以同时服务于 Claude 和你自己的脚本。
 
@@ -85,11 +85,11 @@ flowchart LR
 
 ## 3. 三种能力原语
 
-| 原语 | 谁控制 | 是否改变状态 | 典型用途 |
-|---|---|---|---|
-| **Tools** | 模型（model-controlled） | 可读可写 | `search_files`、`run_query`、`create_issue` |
-| **Resources** | 应用/用户（app-controlled） | 只读 | 文件内容、数据库 schema、日志、文档 |
-| **Prompts** | 用户（user-controlled） | 无 | 预置的提示词模板，如「用 XX 风格评审这段代码」 |
+| 原语            | 谁控制                   | 是否改变状态 | 典型用途                                      |
+| ------------- | --------------------- | ------ | ----------------------------------------- |
+| **Tools**     | 模型（model-controlled）  | 可读可写   | `search_files`、`run_query`、`create_issue` |
+| **Resources** | 应用/用户（app-controlled） | 只读     | 文件内容、数据库 schema、日志、文档                     |
+| **Prompts**   | 用户（user-controlled）   | 无      | 预置的提示词模板，如「用 XX 风格评审这段代码」                 |
 
 ### Tools 的 schema
 
