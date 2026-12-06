@@ -334,11 +334,18 @@ uv run --no-project validation/validate.py model.yaml
 
 包名 `apache-ossie`，类 `OssieSemanticModel` / `OssieOntologyModel`，Pydantic v2 模型。
 
+> **包还没发到 PyPI**（截至 2026-12，`pip install apache-ossie` 与 `apache-ossie-dbt` 在 PyPI 上均为 404）。目前只能从源码装。
+
 ```bash
-pip install apache-ossie
-# 或
-uv add apache-ossie
+# 方式一：从仓库目录做 editable 安装
+git clone https://github.com/apache/ossie.git
+pip install -e ./ossie/python
+
+# 方式二：uv
+cd ossie/python && uv sync
 ```
+
+包名 `apache-ossie`（版本 `0.3.0.dev0`），导入名 `ossie`，依赖 `pydantic>=2.0` 与 `PyYAML>=6.0`，要求 Python 3.11+。
 
 ### 5.1 加载与校验
 
@@ -444,9 +451,13 @@ print(model.to_ossie_json())
 ### 6.1 dbt（MetricFlow Semantic Interface）
 
 ```bash
-pip install apache-ossie-dbt
-# 或 uv add apache-ossie-dbt
+# 同样还没发到 PyPI，从源码装
+git clone https://github.com/apache/ossie-converters.git
+pip install -e ./ossie-converters/dbt
+# 或 uv add --editable ./ossie-converters/dbt
 ```
+
+依赖：`apache-ossie>=0.3.0.dev0`、`metricflow>=0.213.0`、`sqlglot`、`jinja2`、`PyYAML`；CLI 入口 `ossie-dbt = ossie_dbt.cli:main`。
 
 ```bash
 # dbt → Ossie
@@ -467,21 +478,51 @@ from metricflow_semantics.model.dbt_manifest_parser import (
     parse_manifest_from_dbt_generated_manifest,
 )
 
+# dbt → Ossie
 manifest = parse_manifest_from_dbt_generated_manifest(
     Path("target/semantic_manifest.json").read_text()
 )
-ossie_model = MSIToOssieConverter().convert(manifest)
+result = MSIToOssieConverter().convert(manifest, ossie_model_name="my_project")
+
+for issue in result.issues:                       # 每个丢失都记在这里
+    print(f"[warning] {issue.issue_type.value}: {issue.element_name}")
+
+ossie_yaml = result.output.to_ossie_yaml()
+
+# Ossie → dbt
+import yaml
+from ossie import OssieSemanticModel
+
+document = OssieSemanticModel.model_validate(
+    yaml.safe_load(Path("semantic_model.yaml").read_text())
+)
+result = OssieToMSIConverter().convert(document)
+manifest_json = result.output.model_dump_json(by_alias=True, exclude_none=True, indent=2)
 ```
 
 注意事项：
 
-- 转换丢失的信息（如被丢弃的 `CONVERSION` / `PRIVATE` metric）会打到 stderr 作为 warning，**文件照写** —— CI 里要检查 stderr；
+- 转换丢失的信息会记成 `ConverterIssue`（CLI 模式下打到 stderr 作为 warning，**文件照写**）—— CI 里要检查 stderr，别让静默丢指标；
 - 一个 dbt semantic model → 一个 Ossie dataset；dbt manifest 里可以有多个 `semantic_models`；
-- Ossie 输入必须是扁平根格式，不能有 `semantic_model` 包装。
+- Ossie 输入必须是扁平根格式，不能有 `semantic_model` 包装；
+- RATIO 指标会转成 `(numerator) / NULLIF(denominator, 0)`：MetricFlow 对分母为 0 的分组返回 NULL，Ossie 表达式保持同样语义，不把除零丢给引擎。
+
+**已知的有损转换**（`ConverterIssue` 类型）：
+
+| Issue 类型 | 原因 |
+|---|---|
+| `CONVERSION_METRIC_DROPPED` | Ossie 没有转化漏斗指标类型 |
+| `PRIVATE_METRIC_DROPPED` | Ossie 没有可见性修饰符（private metric 被丢弃并逐一报告） |
+| `NATURAL_ENTITY_DROPPED` | Ossie 没有自然键实体类型 |
+| `CUMULATIVE_SEMANTICS_LOSS` | 窗口/粒度语义无法写进表达式字符串，只保留基础聚合 |
+| `NON_PORTABLE_METRIC_SEMANTICS` | 用了 window / grain / offset / time-spine / 不可加维度 / 转化语义，指标被丢弃 |
+| `AMBIGUOUS_REFERENCE_METRIC_DROPPED` | 同一 reference 下同一输入指标出现多次且过滤不同 → 引用有歧义；给每次出现起不同别名 |
+| `CONSTANT_METRIC_SEMANTIC_MODEL_LOSS` | 常量指标（如 `SUM(1)`）没有列承载语义模型；manifest 里有多个时会记录，转回 dbt 时会被拒 |
+| `AGG_TIME_DIMENSION_LOSS` | 派生/比率指标由聚合时间维度不同的简单指标构成，一个 Ossie 指标只能带一个 |
 
 ### 6.2 其它已有转换方向
 
-`apache/ossie-converters` 目录里可见到：ataccama、atlan、bigquery、celonis、cube、databricks、dbt、gooddata、hex、holistics、honeydew、lightdash、linkml、microsoft、nvidia、omni、ontology、owl、orionbelt、palantir、polaris、relationalai、salesforce、sigma、slayer、snowflake、solid、tableau、thoughtspot、wisdom / wisdom-semantic-view。
+`apache/ossie-converters` 目录（2026-12 快照）里可见到 30+ 个方向：ataccama、atlan、bigquery、celonis、cube、databricks、dbt、gooddata、hex、holistics、honeydew、lightdash、linkml、microsoft、nvidia、omni、ontology、owl、orionbelt、palantir、polaris、rdfs、relationalai、salesforce、shacl、sigma、slayer、snowflake、solid、tableau、thoughtspot、wisdom / wisdom-semantic-view。
 
 另有 `interop/`（转换器互操作测试）与 `test_support/`。
 
