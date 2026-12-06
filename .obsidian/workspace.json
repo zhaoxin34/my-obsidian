@@ -121,7 +121,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 573
+    "width": 246.13671875
   },
   "right": {
     "id": "04cbc61875f8a98e",
@@ -198,8 +198,8 @@
             "state": {
               "type": "calendar",
               "state": {},
-              "icon": "calendar-with-checkmark",
-              "title": "Calendar"
+              "icon": "lucide-ghost",
+              "title": "calendar"
             }
           }
         ],
@@ -207,7 +207,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 579.00390625
+    "width": 375.7578125
   },
   "left-ribbon": {
     "hiddenItems": {
