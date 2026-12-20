@@ -53,12 +53,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "操作记录/nvim 学习记录.md",
+                "file": "学习笔记和教程/Hive Metastore 4.1.0 配置和启动教程.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "nvim 学习记录"
+              "title": "Hive Metastore 4.1.0 配置和启动教程"
             }
           }
         ],
@@ -183,7 +183,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "操作记录/nvim 学习记录.md",
+                "file": "学习笔记和教程/Hive Metastore 4.1.0 配置和启动教程.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -224,6 +224,8 @@
   },
   "active": "2ab51b1e1690bdb9",
   "lastOpenFiles": [
+    "学习笔记和教程/WebSocket 入门教程.md",
+    "操作记录/nvim 学习记录.md",
     "操作记录/NeoVim Copilot安装配置.md",
     "学习笔记和教程/ossie/Apache Ossie 实践与应用.md",
     "学习笔记和教程/DDD 领域驱动设计入门教程：从三层架构到领域建模.md",
@@ -249,8 +251,6 @@
     "学习笔记和教程/datahub-enitities/56-dataplatform.md",
     "学习笔记和教程/datahub-enitities/55-agentskill.md",
     "学习笔记和教程/datahub-enitities/54-repository.md",
-    "学习笔记和教程/datahub-enitities/53-api.md",
-    "学习笔记和教程/datahub-enitities/51-service.md",
     "学习笔记和教程/datahub-enitities",
     "文档列表.base",
     "Untitled.base",
