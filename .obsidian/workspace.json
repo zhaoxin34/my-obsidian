@@ -55,14 +55,29 @@
               "state": {
                 "file": "学习笔记和教程/Hive Metastore 4.1.0 配置和启动教程.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
               "title": "Hive Metastore 4.1.0 配置和启动教程"
             }
+          },
+          {
+            "id": "2ce52a424668c884",
+            "type": "leaf",
+            "state": {
+              "type": "release-notes",
+              "state": {
+                "currentVersion": "1.16.2"
+              },
+              "icon": "lucide-book-up",
+              "title": "Release Notes 1.16.2"
+            }
           }
         ],
-        "currentTab": 3
+        "currentTab": 4
       }
     ],
     "direction": "vertical"
@@ -183,7 +198,6 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "学习笔记和教程/Hive Metastore 4.1.0 配置和启动教程.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -222,7 +236,7 @@
       "obsidian-excalidraw-plugin:New drawing": false
     }
   },
-  "active": "2ab51b1e1690bdb9",
+  "active": "2ce52a424668c884",
   "lastOpenFiles": [
     "学习笔记和教程/WebSocket 入门教程.md",
     "操作记录/nvim 学习记录.md",
